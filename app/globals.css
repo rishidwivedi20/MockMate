@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #fbf7ee;
+  --color-card: #fffdf8;
+  --color-ink: #1c1a17;
+  --color-muted: #6f685c;
+  --color-line: #e7dfcf;
+  --color-accent: #ffd23f;
+  --color-accent-soft: #fff1b8;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --shadow-pop: 3px 3px 0 0 #1c1a17;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    background: var(--color-accent);
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility card {
+  @apply rounded-2xl border-2 border-ink bg-card;
+}
+@utility card-pop {
+  @apply rounded-2xl border-2 border-ink bg-card shadow-pop;
+}
+@utility card-soft {
+  @apply rounded-2xl border border-line bg-card;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 text-sm font-semibold transition-transform duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  transition-timing-function: var(--ease-out);
+  &:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+@utility btn-primary {
+  @apply btn bg-ink text-paper;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-ink;
+}
+@utility btn-ghost {
+  @apply btn bg-card text-ink;
+}
+@utility btn-danger {
+  @apply btn border-rose-700 bg-rose-600 text-white;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-semibold;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold;
+}
+@utility input {
+  @apply w-full rounded-xl border-2 border-line bg-card px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink;
+}
+
+@utility highlight {
+  @apply relative inline-block;
+  background: linear-gradient(transparent 55%, var(--color-accent) 55%, var(--color-accent) 90%, transparent 90%);
+}
+
+@utility eyebrow {
+  @apply text-xs font-bold tracking-[0.14em] text-muted uppercase;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: transform 200ms var(--ease-out);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Interviewer "speaking" rings */
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.speaking-ring {
+  animation: ring 1.6s var(--ease-out) infinite;
+}
+.speaking-ring.delay {
+  animation-delay: 0.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speaking-ring,
+  .lift {
+    animation: none !important;
+    transition: none !important;
+  }
+}
