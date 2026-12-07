@@ -116,9 +116,9 @@ export default async function Home() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <span className="eyebrow">Ready to go</span>
-              <h2 className="mt-1 text-3xl font-bold">Popular interviews</h2>
+              <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Popular interviews</h2>
             </div>
-            <Link href="/interviews" className="btn-ghost py-2">
+            <Link href="/interviews" className="btn-ghost shrink-0 py-2">
               See all <ArrowRight className="size-4" />
             </Link>
           </div>

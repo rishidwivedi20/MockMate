@@ -17,7 +17,7 @@ export default function ReportView({
   return (
     <div className="flex flex-col gap-6">
       {/* Score + summary */}
-      <section className="card-pop grid gap-6 p-6 md:grid-cols-[200px_1fr] md:p-8">
+      <section className="card-pop grid gap-6 p-5 sm:p-6 md:grid-cols-[200px_1fr] md:p-8">
         <div className="flex flex-col items-center justify-center gap-2 text-center">
           <div className="flex size-36 flex-col items-center justify-center rounded-full border-2 border-ink bg-accent">
             <span className="font-display text-5xl font-extrabold">{evaluation.overall_score}</span>
@@ -37,13 +37,13 @@ export default function ReportView({
             {evaluation.categories.map(c => (
               <div key={c.name} className="group">
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="w-32 shrink-0 font-medium">{CATEGORY_LABELS[c.name] ?? c.name}</span>
+                  <span className="w-28 shrink-0 font-medium sm:w-32">{CATEGORY_LABELS[c.name] ?? c.name}</span>
                   <div className="h-2.5 flex-1 rounded-full bg-line">
                     <div className="h-2.5 rounded-full bg-ink" style={{ width: `${c.score * 10}%` }} />
                   </div>
                   <span className="w-8 text-right font-bold">{c.score}</span>
                 </div>
-                <p className="mt-1 pl-35 text-xs text-muted">{c.evidence}</p>
+                <p className="mt-1 text-xs text-muted sm:pl-35">{c.evidence}</p>
               </div>
             ))}
           </div>

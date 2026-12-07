@@ -34,7 +34,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold">Dashboard</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">Dashboard</h1>
           <p className="mt-1 text-muted">Your practice history and where to focus next.</p>
         </div>
         <Link href="/interviews" className="btn-primary">New practice <ArrowRight className="size-4" /></Link>
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <section className="card p-6">
+        <section className="card p-5 sm:p-6">
           <h2 className="text-xl font-bold">Skill averages</h2>
           {sortedCats.length === 0 ? (
             <p className="mt-3 text-sm text-muted">Complete an interview to see your skill breakdown.</p>
@@ -65,7 +65,7 @@ export default async function DashboardPage() {
               <div className="mt-4 flex flex-col gap-3">
                 {sortedCats.map(c => (
                   <div key={c.category} className="flex items-center gap-3 text-sm">
-                    <span className="w-32 shrink-0">{CATEGORY_LABELS[c.category] ?? c.category}</span>
+                    <span className="w-28 shrink-0 sm:w-32">{CATEGORY_LABELS[c.category] ?? c.category}</span>
                     <div className="h-2.5 flex-1 rounded-full bg-line">
                       <div className="h-2.5 rounded-full bg-ink" style={{ width: `${c.avg * 10}%` }} />
                     </div>
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
         </section>
 
         <section className="card-soft overflow-hidden">
-          <h2 className="border-b border-line px-6 py-4 text-xl font-bold">History</h2>
+          <h2 className="border-b border-line px-5 py-4 text-xl font-bold sm:px-6">History</h2>
           {interviews.length === 0 ? (
             <div className="flex flex-col items-center gap-3 p-10 text-center">
               <p className="text-muted">No interviews yet.</p>
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
                 const type = typeMeta(i.template?.interview_type ?? 'mixed');
                 return (
                   <li key={i.id}>
-                    <Link href={`/interview/${i.id}/report`} className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-paper">
+                    <Link href={`/interview/${i.id}/report`} className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-paper sm:gap-4 sm:px-6">
                       <span className="size-3 shrink-0 rounded-full border border-ink" style={{ backgroundColor: type.color }} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{i.template?.title ?? 'Interview'}</p>

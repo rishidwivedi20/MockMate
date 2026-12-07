@@ -66,9 +66,10 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
 
         <div className="card-soft p-5 text-sm text-muted">
           <p className="mb-2 font-semibold text-ink">Before you start</p>
-          <ul className="list-inside list-disc space-y-1">
+          <ul className="list-disc space-y-1 pl-5">
             <li>Find a quiet spot and use headphones if you can.</li>
             <li>Your browser will ask for microphone access.</li>
+            <li>On a phone, open this page in Chrome or Safari, not inside another app, and keep the screen on.</li>
             <li>Answer as you would in the real thing. You can end at any time.</li>
           </ul>
         </div>

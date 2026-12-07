@@ -7,11 +7,11 @@ export default function Navbar() {
   return (
     <header className="border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75 sticky top-0 z-30">
       <nav className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           <span className="flex size-8 items-center justify-center rounded-lg border-2 border-ink bg-accent">
             <Mic className="size-4" strokeWidth={2.5} />
           </span>
-          <span className="font-display text-xl font-bold">MockMate</span>
+          <span className="font-display text-lg font-bold sm:text-xl">MockMate</span>
         </Link>
 
         <NavLinks />
@@ -32,6 +32,7 @@ export default function Navbar() {
           </Show>
         </div>
       </nav>
+      <NavLinks variant="tabs" />
     </header>
   );
 }

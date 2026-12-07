@@ -67,14 +67,15 @@
 }
 
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-semibold;
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-semibold;
 }
 
 @utility label {
   @apply mb-1.5 block text-sm font-semibold;
 }
 @utility input {
-  @apply w-full rounded-xl border-2 border-line bg-card px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink;
+  /* 16px on phones: iOS zooms the page when focusing smaller text. */
+  @apply w-full rounded-xl border-2 border-line bg-card px-3.5 py-2.5 text-base outline-none transition-colors focus:border-ink sm:text-sm;
 }
 
 @utility highlight {

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
 import { Loader2, Mic, MicOff, PhoneOff, Send } from 'lucide-react';
 import { getVapi } from '@/lib/vapi/client';
+import { checkMicrophone } from '@/lib/microphone';
 import { applyTranscriptEvent, toTranscript, turnText, type LiveTurn } from '@/lib/vapi/transcript';
 import { cn, formatDuration } from '@/lib/utils';
 
@@ -33,6 +34,9 @@ interface Props {
 }
 
 const WEBHOOK_REACHABLE = (process.env.NEXT_PUBLIC_APP_URL || '').startsWith('https://');
+const CALL_ERROR_TOAST = 'call-error';
+
+type WakeLock = { release: () => Promise<void> };
 
 export default function InterviewRoom(props: Props) {
   const router = useRouter();
@@ -50,11 +54,29 @@ export default function InterviewRoom(props: Props) {
   const languageRef = useRef('javascript');
   const finalizingRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
-  const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const transcriptBoxRef = useRef<HTMLDivElement>(null);
+  const wakeLockRef = useRef<WakeLock | null>(null);
+
+  // Keep the phone screen on during the call; a locked screen cuts the microphone.
+  const keepScreenOn = useCallback(async (on: boolean) => {
+    try {
+      if (on) {
+        const nav = navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<WakeLock> } };
+        wakeLockRef.current = (await nav.wakeLock?.request('screen')) ?? null;
+      } else {
+        await wakeLockRef.current?.release();
+        wakeLockRef.current = null;
+      }
+    } catch {
+      // Not supported or not allowed (e.g. low battery mode). The call still works.
+    }
+  }, []);
 
   useEffect(() => {
     turnsRef.current = turns;
-    transcriptEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    // Scroll only the transcript box (scrollIntoView would also scroll the whole page on phones).
+    const box = transcriptBoxRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
   }, [turns]);
 
   // Timer
@@ -97,6 +119,7 @@ export default function InterviewRoom(props: Props) {
   const finalize = useCallback(async () => {
     if (finalizingRef.current) return;
     finalizingRef.current = true;
+    keepScreenOn(false);
     setStatus('ending');
     setSpeaking(false);
 
@@ -116,7 +139,7 @@ export default function InterviewRoom(props: Props) {
       console.warn('Finalize request failed:', err);
     }
     router.push(`/interview/${props.interviewId}/report`);
-  }, [props.interviewId, router]);
+  }, [props.interviewId, router, keepScreenOn]);
 
   // Vapi event wiring
   useEffect(() => {
@@ -125,6 +148,7 @@ export default function InterviewRoom(props: Props) {
     const onCallStart = () => {
       startedAtRef.current = Date.now();
       setStatus('active');
+      keepScreenOn(true);
     };
     const onCallEnd = () => finalize();
     const onSpeechStart = () => setSpeaking(true);
@@ -179,10 +203,12 @@ export default function InterviewRoom(props: Props) {
       }
       console.warn('Vapi error', error);
       if (startedAtRef.current) {
-        toast.error('The call dropped. Generating your report from what we have.');
+        toast.error('The call dropped. Generating your report from what we have.', { id: CALL_ERROR_TOAST });
         finalize();
       } else {
-        toast.error('Could not connect. Check your microphone permission and try again.');
+        toast.error('Could not connect to the interviewer. Check your internet connection and try again.', {
+          id: CALL_ERROR_TOAST,
+        });
         setStatus('idle');
       }
     };
@@ -202,7 +228,7 @@ export default function InterviewRoom(props: Props) {
       vapi.removeListener('message', onMessage);
       vapi.removeListener('error', onError);
     };
-  }, [finalize, sendCodeToInterviewer]);
+  }, [finalize, sendCodeToInterviewer, keepScreenOn]);
 
   // Stop the call if the user navigates away mid-interview.
   useEffect(() => () => {
@@ -211,13 +237,21 @@ export default function InterviewRoom(props: Props) {
 
   const start = async () => {
     setStatus('connecting');
+    // Ask for the microphone first, while still inside the tap: mobile browsers need the user gesture.
+    const micError = await checkMicrophone();
+    if (micError) {
+      setStatus('idle');
+      toast.error(micError, { id: CALL_ERROR_TOAST, duration: 10000 });
+      return;
+    }
     try {
       const res = await fetch(`/api/interviews/${props.interviewId}/start`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not start the interview.');
 
       const call = await getVapi().start(data.assistant);
-      if (call?.id) {
+      if (!call) throw new Error('Could not connect to the interviewer. Check your internet connection and try again.');
+      if (call.id) {
         fetch(`/api/interviews/${props.interviewId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -226,7 +260,7 @@ export default function InterviewRoom(props: Props) {
       }
     } catch (err) {
       setStatus('idle');
-      toast.error(err instanceof Error ? err.message : 'Could not start the interview.');
+      toast.error(err instanceof Error ? err.message : 'Could not start the interview.', { id: CALL_ERROR_TOAST });
     }
   };
 
@@ -274,19 +308,19 @@ export default function InterviewRoom(props: Props) {
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         {/* Left: people + controls */}
         <aside className="flex flex-col gap-4">
-          <div className="card-pop flex flex-col items-center gap-4 p-6">
-            <div className="relative flex size-28 items-center justify-center">
+          <div className="card-pop flex items-center gap-4 p-4 lg:flex-col lg:p-6">
+            <div className="relative flex size-16 shrink-0 items-center justify-center lg:size-28">
               {live && speaking && (
                 <>
                   <span className="speaking-ring absolute inset-0 rounded-full bg-accent" />
                   <span className="speaking-ring delay absolute inset-0 rounded-full bg-accent" />
                 </>
               )}
-              <div className="relative flex size-28 items-center justify-center rounded-full border-2 border-ink bg-accent font-display text-4xl font-bold">
+              <div className="relative flex size-16 items-center justify-center rounded-full border-2 border-ink bg-accent font-display text-2xl font-bold lg:size-28 lg:text-4xl">
                 {initials}
               </div>
             </div>
-            <div className="text-center">
+            <div className="lg:text-center">
               <p className="text-lg font-bold">{props.interviewerName}</p>
               <p className="text-sm text-muted">{live ? (speaking ? 'Speaking…' : 'Listening') : 'Interviewer'}</p>
             </div>
@@ -295,8 +329,8 @@ export default function InterviewRoom(props: Props) {
           <div className="card-soft flex items-center gap-3 p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={props.candidateImage} alt="" className="size-11 rounded-full border border-line object-cover" />
-            <div className="flex-1">
-              <p className="font-semibold">{props.candidateName}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{props.candidateName}</p>
               <p className="text-xs text-muted">{muted ? 'Microphone off' : live ? 'Microphone on' : 'Candidate'}</p>
             </div>
             <button
@@ -328,7 +362,7 @@ export default function InterviewRoom(props: Props) {
         <section className="flex min-w-0 flex-col gap-4">
           <div className="card flex flex-col gap-1 p-5">
             <span className="eyebrow">{question ? `Question ${question.number} of ${props.questionCount}` : 'Current question'}</span>
-            <p className="text-lg font-semibold">
+            <p className="text-base font-semibold sm:text-lg">
               {question?.text || (live ? 'Your interviewer is getting started…' : 'Questions will show up here once the interview begins.')}
             </p>
           </div>
@@ -343,9 +377,9 @@ export default function InterviewRoom(props: Props) {
             </div>
           )}
 
-          <div className={cn('card-soft flex flex-col overflow-hidden', editor ? 'h-64' : 'h-[460px]')}>
-            <div className="border-b border-line px-5 py-3 text-sm font-semibold">Transcript</div>
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
+          <div className={cn('card-soft flex flex-col overflow-hidden', editor ? 'h-64' : 'h-[55svh] min-h-72 lg:h-[460px]')}>
+            <div className="border-b border-line px-4 py-3 text-sm font-semibold sm:px-5">Transcript</div>
+            <div ref={transcriptBoxRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 sm:px-5">
               {turns.length === 0 && (
                 <p className="m-auto max-w-xs text-center text-sm text-muted">
                   {live ? 'Listening…' : 'Press “Start interview” and allow microphone access. Everything said will appear here.'}
@@ -370,7 +404,6 @@ export default function InterviewRoom(props: Props) {
                   </p>
                 </div>
               ))}
-              <div ref={transcriptEndRef} />
             </div>
           </div>
         </section>

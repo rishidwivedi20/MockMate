@@ -28,7 +28,7 @@ export default async function InterviewsPage({
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold">Interviews</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">Interviews</h1>
           <p className="mt-1 text-muted">Pick one to practise, or create your own for a specific role.</p>
         </div>
         <Link href="/interviews/new" className="btn-accent">

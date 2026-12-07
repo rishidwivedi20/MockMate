@@ -23,7 +23,7 @@ export default function ResumeUploader() {
         <Upload className="size-6" />
         <span className="font-semibold">Choose a PDF or .txt resume</span>
         <span className="text-xs text-muted">Max 4 MB. Text-based PDFs only.</span>
-        <input type="file" name="file" accept=".pdf,.txt,.md,application/pdf,text/plain" required className="mt-2 text-sm" />
+        <input type="file" name="file" accept=".pdf,.txt,.md,application/pdf,text/plain" required className="mt-2 max-w-full text-sm" />
       </label>
       {state?.error && <p className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm text-rose-700">{state.error}</p>}
       <SubmitButton pendingText="Reading resume…" className="self-start">Upload</SubmitButton>
